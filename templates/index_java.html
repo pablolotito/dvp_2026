@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Probabilidad</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery para facilitar el manejo de AJAX -->
+</head>
+<body>
+    <h1>Consulta de Probabilidad</h1>
+    <form id="consultaForm">
+        <label for="categoria">Categoría:</label>
+        <select id="categoria" name="categoria" required>
+            {% for categoria in categorias %}
+                <option value="{{ categoria }}" {% if categoria == selected_categoria %}selected{% endif %}>{{ categoria }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label for="dvp_actual">DVP Actual:</label>
+        <select id="dvp_actual" name="dvp_actual" required>
+            {% for dvp_actual in dvp_actuales %}
+                <option value="{{ dvp_actual }}" {% if dvp_actual == selected_dvp_actual %}selected{% endif %}>{{ dvp_actual }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+    </form>
+    
+    <div id="resultados">
+        {% if mensaje %}
+            <p>{{ mensaje }}</p>
+        {% endif %}
+    
+        {% if resultados %}
+            <h2>Resultados</h2>
+            <ul>
+                {% for resultado in resultados %}
+                    <li>DVP Siguiente: {{ resultado['DVP siguiente'] }}, Probabilidad: {{ resultado['Probabilidad']|round(2) }}</li>
+                {% endfor %}
+            </ul>
+            <h3>Gráfico de Probabilidades</h3>
+            <img id="grafico" src="data:image/png;base64,{{ plot_url }}" alt="Gráfico de Tortas">
+        {% endif %}
+    </div>
+
+    <script>
+        $(document).ready(function(){
+            function actualizarResultados() {
+                $.ajax({
+                    url: "/",
+                    method: "POST",
+                    data: $("#consultaForm").serialize(), // Enviar los datos del formulario
+                    success: function(data) {
+                        $("#resultados").html($(data).find("#resultados").html()); // Actualizar el div con los nuevos resultados
+                    }
+                });
+            }
+
+            // Disparar la actualización cada vez que se cambia una opción
+            $("#categoria, #dvp_actual").change(function() {
+                actualizarResultados();
+            });
+        });
+    </script>
+</body>
+</html>

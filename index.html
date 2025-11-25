@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Probabilidad</title>
+</head>
+<body>
+    <h1>Consulta de Probabilidad de transición del grado de DVP</h1>
+    <form method="post">
+        <label for="categoria">Franja etaria:</label>
+        <select id="categoria" name="categoria" required>
+            {% for categoria in categorias %}
+                <option value="{{ categoria }}" {% if categoria == selected_categoria %}selected{% endif %}>{{ categoria }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label for="dvp_actual">Grado de DVP actual:</label>
+        <select id="dvp_actual" name="dvp_actual" required>
+            {% for dvp_actual in dvp_actuales %}
+                <option value="{{ dvp_actual }}" {% if dvp_actual == selected_dvp_actual %}selected{% endif %}>{{ dvp_actual }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label for="sexo">Sexo:</label>
+        <select id="sexo" name="sexo" required>
+            {% for sexo in sexo_actuales %}
+                <option value="{{ sexo }}" {% if sexo == selected_sexo %}selected{% endif %}>{{ sexo }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label for="largo_axial">Largo Axial:</label>
+        <select id="largo_axial" name="largo_axial" required>
+            {% for largo in largos_axiales %}
+                <option value="{{ largo }}" {% if largo == selected_largo_axial %}selected{% endif %}>{{ largo }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">Consultar</button>
+    </form>
+    
+    {% if mensaje %}
+        <p>{{ mensaje }}</p>
+    {% endif %}
+    
+    {% if resultados %}
+        <h2>Resultados</h2>
+        <img src="data:image/png;base64,{{ plot_url }}" alt="Gráfico de Tortas">
+    {% endif %}
+</body>
+</html>

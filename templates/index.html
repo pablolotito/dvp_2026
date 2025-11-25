@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción DVP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --background-color: #f3f4f6;
+            --card-background: #ffffff;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 0.75rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #111827;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background-color: #fff;
+            font-size: 1rem;
+            color: var(--text-color);
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .results {
+            margin-top: 2rem;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: #111827;
+        }
+
+        .chart-container {
+            background-color: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+        }
+
+        .message {
+            padding: 1rem;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+            margin-top: 1.5rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer styling */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <img src="{{ url_for('static', filename='logo_apolo.png') }}" alt="Logo Apolo"
+                    style="max-width: 150px; height: auto;">
+            </div>
+            <h1>Predicción de Progresión DVP</h1>
+            <form method="post">
+                <div class="form-group">
+                    <label for="categoria">Franja Etaria</label>
+                    <select id="categoria" name="categoria" required>
+                        {% for categoria in categorias %}
+                        <option value="{{ categoria }}" {% if categoria==selected_categoria %}selected{% endif %}>{{
+                            categoria }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dvp_actual">Grado de DVP Actual</label>
+                    <select id="dvp_actual" name="dvp_actual" required>
+                        {% for dvp_actual in dvp_actuales %}
+                        <option value="{{ dvp_actual }}" {% if dvp_actual==selected_dvp_actual %}selected{% endif %}>{{
+                            dvp_actual }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sexo">Sexo</label>
+                    <select id="sexo" name="sexo" required>
+                        {% for sexo in sexo_actuales %}
+                        <option value="{{ sexo }}" {% if sexo==selected_sexo %}selected{% endif %}>{{ sexo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="largo_axial">Largo Axial</label>
+                    <select id="largo_axial" name="largo_axial" required>
+                        {% for largo in largos_axiales %}
+                        <option value="{{ largo }}" {% if largo==selected_largo_axial %}selected{% endif %}>{{ largo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit">Calcular Probabilidad</button>
+            </form>
+
+            {% if mensaje %}
+            <div class="message">{{ mensaje }}</div>
+            {% endif %}
+        </div>
+
+        {% if resultados %}
+        <div class="card results">
+            <h2>Resultados de la Predicción</h2>
+            <div class="chart-container">
+                <img src="data:image/png;base64,{{ plot_url }}" alt="Gráfico de Probabilidades">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            &copy; 2025 Sistema de Predicción Clínica
+        </div>
+    </div>
+</body>
+
+</html>
